@@ -1,5 +1,4 @@
-// simulation.js
-// Handles the step-by-step execution logic and UI syncing
+
 
 class Simulation {
   constructor(model, canvas) {
@@ -8,7 +7,7 @@ class Simulation {
 
     this.inputString = "";
     this.currentIndex = 0;
-    this.currentStates = []; // Array of active state IDs
+    this.currentStates = []; 
     this.isPlaying = false;
     this.timer = null;
 
@@ -35,9 +34,6 @@ class Simulation {
   }
 
   getSpeed() {
-    // Reverse logic since range max usually means "faster/less delay", 
-    // but in HTML I set max 2000 meaning "more delay". 
-    // Wait, the UI step is standard, so we just return the value directly.
     return parseInt(this.speedSlider.value, 10);
   }
 
@@ -50,7 +46,6 @@ class Simulation {
     this.stepCounterEl.textContent = 'Step: 0';
     console.log("reset");
 
-    // Render Tape
     this.tapeContainer.innerHTML = '';
     if (this.inputString.length > 0) {
       this.tapeContainer.classList.remove('hidden');
@@ -65,14 +60,13 @@ class Simulation {
       this.tapeContainer.classList.add('hidden');
     }
 
-    // Initialize States
+   
     const startStates = this.model.getStartStates();
-    // For NFA, initial epsilon closure
+
     this.currentStates = this.model.getEpsilonClosure(startStates);
 
     this.updateCanvasHighlights([], null);
 
-    // Highlight first cell if exists
     this.highlightTape(0);
   }
 
@@ -91,19 +85,15 @@ class Simulation {
 
   step() {
     if (this.currentStates.length === 0) {
-      // Dead state / Invalid
       this.finish(false);
       return;
     }
 
     if (this.currentIndex >= this.inputString.length) {
-      // Reached the end
       const accepted = this.model.isAccepted(this.currentStates);
       this.finish(accepted);
       return;
     }
-
-    // Processing symbol
     const symbol = this.inputString[this.currentIndex];
     const { states, transitions, valid } = this.model.getNextStates(this.currentStates, symbol);
 
@@ -111,15 +101,14 @@ class Simulation {
     this.currentIndex++;
     this.stepCounterEl.textContent = `Step: ${this.currentIndex}`;
 
-    // Highlight UI tape and canvas
     this.highlightTape(this.currentIndex);
     this.updateCanvasHighlights(transitions, null);
 
     if (!valid || this.currentStates.length === 0) {
-      // Crashed / Rejected immediately (DFA missing transition)
+      
       this.finish(false);
     } else if (this.currentIndex >= this.inputString.length) {
-      // Check after consuming last
+      
       const accepted = this.model.isAccepted(this.currentStates);
       this.finish(accepted);
       this.pause(); // stop auto play

@@ -1,6 +1,3 @@
-// canvas.js
-// Handles rendering and mouse interaction on the HTML5 Canvas
-
 class AutomataCanvas {
   constructor(canvasId, model) {
     this.canvas = document.getElementById(canvasId);
@@ -13,23 +10,19 @@ class AutomataCanvas {
     this.draggedState = null;
     this.hoverState = null;
     
-    // Arrow Creation State
     this.isDrawingEdge = false;
     this.edgeStartNode = null;
     this.mousePos = { x: 0, y: 0 };
     
-    // Simulation Highlights
     this.activeStates = new Set();
-    this.activeTransitions = new Set(); // IDs of transitions
-    this.status = null; // 'accepted', 'rejected', or null
+    this.activeTransitions = new Set(); 
+    this.status = null; 
 
-    this.onSelectionChange = null; // Callback for app.js
+    this.onSelectionChange = null; 
 
     this.resize();
     window.addEventListener('resize', () => this.resize());
     this.setupEvents();
-    
-    // Animation loop
     this.renderLoop = this.renderLoop.bind(this);
     requestAnimationFrame(this.renderLoop);
   }
@@ -58,9 +51,6 @@ class AutomataCanvas {
   }
 
   getTransitionAt(x, y) {
-    // A simple hit test for labels or paths
-    // For a robust implementation, testing distance to bezier curves is needed.
-    // Simplifying by checking distance to the midpoint of the curve
     for (const t of this.model.transitions) {
       const s1 = this.model.getState(t.from);
       const s2 = this.model.getState(t.to);
@@ -72,7 +62,6 @@ class AutomataCanvas {
         midX = s1.x;
         midY = s1.y - 60;
       } else {
-        // Check if there is a reverse edge
         const reverse = this.model.transitions.find(rev => rev.from === s2.id && rev.to === s1.id);
         if (reverse) {
           // Curved edge
@@ -84,10 +73,9 @@ class AutomataCanvas {
           // Offset center
           const cx = (s1.x + s2.x) / 2 + nx * 40;
           const cy = (s1.y + s2.y) / 2 + ny * 40;
-          midX = cx + nx * 20; // approximate label pos
+          midX = cx + nx * 20; 
           midY = cy + ny * 20;
         } else {
-          // Straight edge
           midX = (s1.x + s2.x) / 2;
           midY = (s1.y + s2.y) / 2;
         }
@@ -105,7 +93,6 @@ class AutomataCanvas {
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
     
-    // Shift click to create edge
     const s = this.getStateAt(x, y);
     if (e.shiftKey && s) {
       this.isDrawingEdge = true;
@@ -159,8 +146,6 @@ class AutomataCanvas {
     this.draggedState = null;
   }
 
-  // ---- Rendering Helpers ----
-
   getColors() {
     const rootStyles = getComputedStyle(document.documentElement);
     return {
@@ -185,8 +170,6 @@ class AutomataCanvas {
     this.ctx.strokeStyle = color;
     this.ctx.lineWidth = 2;
     this.ctx.stroke();
-    
-    // arrow head
     this.ctx.beginPath();
     this.ctx.moveTo(toX, toY);
     this.ctx.lineTo(toX - headlen * Math.cos(angle - Math.PI / 6), toY - headlen * Math.sin(angle - Math.PI / 6));
@@ -203,12 +186,10 @@ class AutomataCanvas {
     let midX, midY, textX, textY, angle;
 
     if (isSelf) {
-      // Draw loop above node
       this.ctx.beginPath();
       this.ctx.arc(fromX, fromY - 45, 25, Math.PI / 2, Math.PI * 2.5);
       this.ctx.stroke();
       
-      // Arrow head loosely calculated
       const hx = fromX + 22;
       const hy = fromY - 35;
       angle = Math.PI / 4;
@@ -228,7 +209,6 @@ class AutomataCanvas {
       const nx = -dy/len;
       const ny = dx/len;
       
-      // Control point
       const cx = (fromX + toX)/2 + nx * midOffset;
       const cy = (fromY + toY)/2 + ny * midOffset;
 
@@ -237,7 +217,6 @@ class AutomataCanvas {
       this.ctx.quadraticCurveTo(cx, cy, toX, toY);
       this.ctx.stroke();
 
-      // Calculate tangent at t=1.0 (approximated near destination radius 30px out)
       const t = 1.0; 
       const px = (toX - cx) * 2;
       const py = (toY - cy) * 2;
@@ -253,20 +232,16 @@ class AutomataCanvas {
       textX = cx + nx * 10;
       textY = cy + ny * 10;
     }
-
-    // Draw Label
     if (label) {
       this.ctx.font = '14px Inter, sans-serif';
       this.ctx.fillStyle = this.getColors().text;
       this.ctx.textAlign = 'center';
       this.ctx.textBaseline = 'middle';
-      
-      // Background for text to be readable
       const tm = this.ctx.measureText(label);
       this.ctx.fillStyle = this.getColors().bg;
       this.ctx.fillRect(textX - tm.width/2 - 4, textY - 10, tm.width + 8, 20);
       
-      this.ctx.fillStyle = color; // match line color
+      this.ctx.fillStyle = color;
       this.ctx.fillText(label, textX, textY);
     }
   }
@@ -276,9 +251,6 @@ class AutomataCanvas {
     const colors = this.getColors();
 
     const radius = 30;
-
-    // 1. Draw Transitions
-    // Check for bidirectional edges to curve them
     for (const edge of this.model.transitions) {
       const s1 = this.model.getState(edge.from);
       const s2 = this.model.getState(edge.to);
@@ -286,19 +258,17 @@ class AutomataCanvas {
 
       let edgeColor = colors.border;
       if (this.selectedTransition && this.selectedTransition.id === edge.id) {
-        edgeColor = '#fcd34d'; // Yellow highlight on selection
+        edgeColor = '#fcd34d';
       }
       if (this.activeTransitions.has(edge.id)) {
-        edgeColor = colors.active; // Blueprint active
+        edgeColor = colors.active;
       }
 
       if (s1.id === s2.id) {
-        // Self Loop
         this.drawCurvedArrow(s1.x, s1.y, s2.x, s2.y, edgeColor, edge.label, true);
       } else {
         const hasReverse = this.model.transitions.some(t => t.from === s2.id && t.to === s1.id);
         
-        // Math to clip arrow at circle boundaries
         const dx = s2.x - s1.x;
         const dy = s2.y - s1.y;
         const dist = Math.sqrt(dx*dx + dy*dy);
@@ -309,7 +279,6 @@ class AutomataCanvas {
         let endY = s2.y - (dy/dist)*radius;
 
         if (hasReverse) {
-          // Calculate offset crossing point for curved
           const nx = -dy/dist;
           const ny = dx/dist;
           startX = s1.x + (dx/dist)*radius + nx*10;
@@ -319,7 +288,6 @@ class AutomataCanvas {
 
           this.drawCurvedArrow(startX, startY, endX, endY, edgeColor, edge.label, false, 40);
         } else {
-          // Straight line with label in middle
           this.drawArrow(startX, startY, endX, endY, edgeColor);
           
           const midX = (startX + endX)/2;
@@ -336,13 +304,9 @@ class AutomataCanvas {
         }
       }
     }
-
-    // 2. Draw active dragging edge
     if (this.isDrawingEdge && this.edgeStartNode) {
       this.drawArrow(this.edgeStartNode.x, this.edgeStartNode.y, this.mousePos.x, this.mousePos.y, '#94a3b8');
     }
-
-    // 3. Draw States
     for (const state of this.model.states) {
       this.ctx.beginPath();
       this.ctx.arc(state.x, state.y, radius, 0, Math.PI * 2);
@@ -360,8 +324,6 @@ class AutomataCanvas {
         strokeColor = '#fff';
         glow = true;
       }
-      
-      // Override for end status
       if (this.status === 'accepted' && this.activeStates.has(state.id) && state.isFinal) {
         fillColor = colors.final;
       } else if (this.status === 'rejected' && this.activeStates.has(state.id)) {
@@ -375,21 +337,18 @@ class AutomataCanvas {
       }
       this.ctx.fill();
       
-      // Reset shadow
       this.ctx.shadowBlur = 0;
 
       this.ctx.lineWidth = 2;
       this.ctx.strokeStyle = strokeColor;
       this.ctx.stroke();
 
-      // Final state double circle
       if (state.isFinal) {
         this.ctx.beginPath();
         this.ctx.arc(state.x, state.y, radius - 6, 0, Math.PI * 2);
         this.ctx.stroke();
       }
 
-      // Start state arrow
       if (state.isStart) {
         this.drawArrow(state.x - 70, state.y, state.x - radius - 5, state.y, strokeColor);
         this.ctx.fillStyle = strokeColor;
@@ -397,7 +356,6 @@ class AutomataCanvas {
         this.ctx.fillText('Start', state.x - 55, state.y - 10);
       }
 
-      // Label text
       this.ctx.fillStyle = colors.text;
       this.ctx.font = '500 14px Inter, sans-serif';
       this.ctx.textAlign = 'center';

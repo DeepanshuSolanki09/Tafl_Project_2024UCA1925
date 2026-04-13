@@ -1,17 +1,14 @@
-// utils.js
-// Utility functions for Automata Simulator
 
-// Generate a random unique ID
+
+
 function generateId() {
   return Math.random().toString(36).substring(2, 9);
 }
 
-// Geometry Helpers
 function distance(p1, p2) {
   return Math.sqrt((p1.x - p2.x) ** 2 + (p1.y - p2.y) ** 2);
 }
 
-// Theme Management
 function initTheme() {
   const root = document.documentElement;
   const themeInputs = {
@@ -21,7 +18,6 @@ function initTheme() {
     'color-final': '--final-color'
   };
 
-  // Load saved theme
   const savedTheme = localStorage.getItem('automataTheme');
   if (savedTheme) {
     const theme = JSON.parse(savedTheme);
@@ -34,7 +30,6 @@ function initTheme() {
     }
   }
 
-  // Bind inputs
   for (const [id, cssVar] of Object.entries(themeInputs)) {
     const input = document.getElementById(id);
     if (input) {
@@ -46,7 +41,6 @@ function initTheme() {
   }
 
   document.getElementById('reset-theme-btn').addEventListener('click', () => {
-    // Reset to defaults
     root.style.removeProperty('--bg-color');
     root.style.removeProperty('--state-color');
     root.style.removeProperty('--active-color');
@@ -69,7 +63,6 @@ function initTheme() {
   }
 }
 
-// Local Storage for Automata Graph
 function saveGraph(data) {
   localStorage.setItem('automataGraph', JSON.stringify(data));
 }
@@ -79,7 +72,6 @@ function loadGraph() {
   return data ? JSON.parse(data) : null;
 }
 
-// Setup Examples
 const DEFAULT_EXAMPLES = {
   'ends-01': {
     type: 'DFA',

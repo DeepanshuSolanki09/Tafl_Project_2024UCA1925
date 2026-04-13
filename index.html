@@ -11,7 +11,6 @@
 
 <body>
   <div class="app-container">
-    <!-- Sidebar -->
     <aside class="sidebar">
       <div class="sidebar-header">
         <h2>Automata Studio</h2>
@@ -76,9 +75,7 @@
       </div>
     </aside>
 
-    <!-- Main Content -->
     <main class="main-content">
-      <!-- Top Toolbar (Simulation) -->
       <header class="toolbar">
         <div class="input-group">
           <input type="text" id="test-string" placeholder="Enter input string (e.g. 1010)" autocomplete="off">
@@ -99,16 +96,13 @@
         </div>
       </header>
 
-      <!-- Tape Visualization -->
       <div id="tape-container" class="tape-container hidden"></div>
 
-      <!-- Canvas Area -->
       <div class="canvas-container">
         <canvas id="automata-canvas"></canvas>
       </div>
     </main>
 
-    <!-- Modal for JSON Import/Export -->
     <div id="json-modal" class="modal hidden">
       <div class="modal-content">
         <h3 id="modal-title">JSON Data</h3>
@@ -120,8 +114,6 @@
       </div>
     </div>
   </div>
-
-  <!-- Scripts: Loaded purely vanilla and sequential -->
   <script src="js/utils.js"></script>
   <script src="js/model.js"></script>
   <script src="js/canvas.js"></script>

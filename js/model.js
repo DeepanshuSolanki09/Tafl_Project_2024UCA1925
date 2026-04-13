@@ -1,11 +1,10 @@
-// model.js
-// Handles the Data Structure and Logic of the Automaton
+
 
 class Automaton {
   constructor() {
-    this.states = [];       // { id, label, x, y, isStart, isFinal }
-    this.transitions = [];  // { id, from, to, label }
-    this.type = 'DFA';      // 'DFA' or 'NFA'
+    this.states = [];     
+    this.transitions = []; 
+    this.type = 'DFA';    
   }
 
   load(data) {
@@ -34,20 +33,16 @@ class Automaton {
   deleteState(id) {
     this.states = this.states.filter(s => s.id !== id);
     this.transitions = this.transitions.filter(t => t.from !== id && t.to !== id);
-    // Ensure at least one start state if any states exist
     if (this.states.length > 0 && !this.states.some(s => s.isStart)) {
       this.states[0].isStart = true;
     }
   }
 
   addTransition(fromId, toId, labelStr = 'ε') {
-    // Prevent duplicate exact transitions, instead update or append label
     const existing = this.transitions.find(t => t.from === fromId && t.to === toId);
     if (existing) {
       if (document.querySelector('input[name="automata-type"]:checked')?.value === 'DFA' && labelStr === 'ε') {
-        // DFA shouldn't have epsilon, but we'll let UI validate
       }
-      // If label already exists in comma separated string, do nothing
       const labels = existing.label.split(',').map(l => l.trim());
       const newLabels = labelStr.split(',').map(l => l.trim());
       const combined = [...new Set([...labels, ...newLabels])].join(', ');
@@ -72,12 +67,12 @@ class Automaton {
     return this.states.filter(s => s.isStart).map(s => s.id);
   }
 
-  // --- Simulation Logic ---
+
 
   getEpsilonClosure(stateIds) {
-    if (this.type === 'DFA') return [...stateIds]; // DFA has no epsilon transitions theoretically
+    if (this.type === 'DFA') return [...stateIds];  
     
-    // NFA Epsilon closure
+
     const closure = new Set(stateIds);
     const stack = [...stateIds];
 
@@ -97,7 +92,7 @@ class Automaton {
 
   getNextStates(currentStateIds, symbol) {
     const nextStates = new Set();
-    const transitionsTaken = []; // To highlight arrows
+    const transitionsTaken = [];
 
     for (const stateId of currentStateIds) {
       const activeOutTransitions = this.transitions.filter(t => t.from === stateId);
@@ -111,7 +106,6 @@ class Automaton {
       }
     }
 
-    // Apply Epsilon Closure on the resulting states if NFA
     const closure = this.getEpsilonClosure(Array.from(nextStates));
     
     return {

@@ -1,8 +1,4 @@
-// app.js
-// Main entry point linking Model, View, and Controls
-
 document.addEventListener('DOMContentLoaded', () => {
-  // Initialize Themes
   initTheme();
 
   // Core classes
@@ -10,24 +6,21 @@ document.addEventListener('DOMContentLoaded', () => {
   const canvas = new AutomataCanvas('automata-canvas', model);
   const simulation = new Simulation(model, canvas);
 
-  // Attempt to load from storage or use a default empty state
   const saved = loadGraph();
   if (saved) {
     model.load(saved);
   }
   
-  // Set initial mode toggle
   const typeRadios = document.querySelectorAll('input[name="automata-type"]');
   typeRadios.forEach(r => {
     if (r.value === model.type) r.checked = true;
     r.addEventListener('change', (e) => {
       model.type = e.target.value;
       saveGraph(model.export());
-      simulation.reset(); // reset sim on type change
+      simulation.reset();
     });
   });
 
-  // UI Selection Binding
   const selectedStatePanel = document.getElementById('selected-state-panel');
   const selectedEdgePanel = document.getElementById('selected-edge-panel');
   const stateLabelInput = document.getElementById('state-label-input');
@@ -50,7 +43,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
-  // State Edit Listeners
   stateLabelInput.addEventListener('input', (e) => {
     if (canvas.selectedState) {
       canvas.selectedState.label = e.target.value;
@@ -60,7 +52,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   stateStartCb.addEventListener('change', (e) => {
     if (canvas.selectedState) {
-      // If DFA, only one start state allowed, so unset others
       if (model.type === 'DFA' && e.target.checked) {
         model.states.forEach(s => s.isStart = false);
       }
@@ -88,7 +79,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Edge Edit Listeners
   edgeLabelInput.addEventListener('input', (e) => {
     if (canvas.selectedTransition) {
       canvas.selectedTransition.label = e.target.value;
@@ -107,26 +97,20 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Add Tools
   document.getElementById('add-state-btn').addEventListener('click', () => {
-    // Add somewhat in the center
     const x = canvas.canvas.width / 2 + (Math.random() * 40 - 20);
     const y = canvas.canvas.height / 2 + (Math.random() * 40 - 20);
     const s = model.addState(x, y);
     
-    // Auto select
     canvas.selectedState = s;
     canvas.selectedTransition = null;
     canvas.onSelectionChange(s, null);
     saveGraph(model.export());
   });
-
-  // Auto-save on mouse up if drag happened or structure changed implicitly by creating edge
   canvas.canvas.addEventListener('mouseup', () => {
     saveGraph(model.export());
   });
 
-  // Examples Menu Logic
   const exampleSelect = document.getElementById('example-select');
   
   function populateExamples() {
@@ -148,7 +132,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const examples = getExamples();
     if (val && examples[val]) {
       const targetData = examples[val].data || examples[val];
-      // Deep copy snippet to avoid reference issues
       const clone = JSON.parse(JSON.stringify(targetData));
       model.load(clone);
       saveGraph(model.export());
@@ -159,10 +142,9 @@ document.addEventListener('DOMContentLoaded', () => {
       simulation.reset();
       canvas.onSelectionChange(null, null);
     }
-    e.target.value = ''; // Reset dropdown
+    e.target.value = '';
   });
 
-  // Save current as custom example
   document.getElementById('save-example-btn').addEventListener('click', () => {
     const name = prompt("Enter a name for this example:", "My Automaton");
     if (name) {
@@ -173,13 +155,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // JSON Import/Export Modal Logic
   const modal = document.getElementById('json-modal');
   const jsonTextarea = document.getElementById('json-textarea');
   const modalSaveBtn = document.getElementById('modal-save-btn');
   const modalCloseBtn = document.getElementById('modal-close-btn');
-
-  // Note: export-btn and import-btn were removed from the HTML UI by the user.
 
   modalCloseBtn.addEventListener('click', () => {
     modal.classList.add('hidden');
@@ -200,6 +179,5 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Initial Boot
   simulation.reset();
 });
