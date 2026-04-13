@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Automata Simulator (NFA/DFA)</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h2>Automata Studio</h2>
+      </div>
+
+      <div class="mode-toggle">
+        <label>
+          <input type="radio" name="automata-type" value="DFA" checked> DFA
+        </label>
+        <label>
+          <input type="radio" name="automata-type" value="NFA"> NFA
+        </label>
+      </div>
+
+      <div class="tools-panel">
+        <h3>Graph Tools</h3>
+        <button id="add-state-btn" class="btn primary">Add State</button>
+        <p class="help-text">Click a state to edit. Drag between states to connect.</p>
+        <div id="selected-state-panel" class="hidden panel-section">
+          <h4>Edit State</h4>
+          <input type="text" id="state-label-input" placeholder="Name">
+          <label><input type="checkbox" id="state-start-cb"> Is Start State</label>
+          <label><input type="checkbox" id="state-final-cb"> Is Final State</label>
+          <button id="delete-state-btn" class="btn danger">Delete State</button>
+        </div>
+        <div id="selected-edge-panel" class="hidden panel-section">
+          <h4>Edit Transition</h4>
+          <input type="text" id="edge-label-input" placeholder="Label (comma separated)">
+          <button id="delete-edge-btn" class="btn danger">Delete Transition</button>
+        </div>
+      </div>
+
+      <div class="examples-panel">
+        <h3>Examples</h3>
+        <select id="example-select">
+          <option value="">-- Load Example --</option>
+          <option value="ends-01">Ends with 01</option>
+          <option value="div-3">Binary Divisible by 3</option>
+        </select>
+        <button id="save-example-btn" class="btn secondary small">Save Current as Example...</button>
+      </div>
+
+      <div class="theme-panel">
+        <h3>Theme Customization</h3>
+        <div class="color-picker-row">
+          <label for="color-bg">Background</label>
+          <input type="color" id="color-bg" value="#0f172a">
+        </div>
+        <div class="color-picker-row">
+          <label for="color-state">State Color</label>
+          <input type="color" id="color-state" value="#334155">
+        </div>
+        <div class="color-picker-row">
+          <label for="color-active">Active State</label>
+          <input type="color" id="color-active" value="#3b82f6">
+        </div>
+        <div class="color-picker-row">
+          <label for="color-final">Final State</label>
+          <input type="color" id="color-final" value="#22c55e">
+        </div>
+        <button id="reset-theme-btn" class="btn secondary small">Reset Theme</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Top Toolbar (Simulation) -->
+      <header class="toolbar">
+        <div class="input-group">
+          <input type="text" id="test-string" placeholder="Enter input string (e.g. 1010)" autocomplete="off">
+          <button id="sim-play-btn" class="btn success">▶ Play</button>
+          <button id="sim-step-btn" class="btn secondary">⏭ Step</button>
+          <button id="sim-pause-btn" class="btn warning hidden">⏸ Pause</button>
+          <button id="sim-reset-btn" class="btn danger">🔄 Reset</button>
+        </div>
+
+        <div class="speed-control">
+          <label for="sim-speed">Speed</label>
+          <input type="range" id="sim-speed" min="100" max="2000" value="800" step="100" style="direction: rtl;">
+        </div>
+
+        <div class="sim-status">
+          <span id="sim-step-counter">Step: 0</span>
+          <span id="sim-result" class="badge"></span>
+        </div>
+      </header>
+
+      <!-- Tape Visualization -->
+      <div id="tape-container" class="tape-container hidden"></div>
+
+      <!-- Canvas Area -->
+      <div class="canvas-container">
+        <canvas id="automata-canvas"></canvas>
+      </div>
+    </main>
+
+    <!-- Modal for JSON Import/Export -->
+    <div id="json-modal" class="modal hidden">
+      <div class="modal-content">
+        <h3 id="modal-title">JSON Data</h3>
+        <textarea id="json-textarea" rows="10"></textarea>
+        <div class="modal-actions">
+          <button id="modal-save-btn" class="btn primary">Save</button>
+          <button id="modal-close-btn" class="btn secondary">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts: Loaded purely vanilla and sequential -->
+  <script src="js/utils.js"></script>
+  <script src="js/model.js"></script>
+  <script src="js/canvas.js"></script>
+  <script src="js/simulation.js"></script>
+  <script src="js/app.js"></script>
+</body>
+
+</html>
